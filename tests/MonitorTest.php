@@ -179,4 +179,39 @@ class MonitorTest extends TestCase
         $this->assertStringContainsString('<li>Step 1</li>', $output);
         $this->assertStringContainsString('Summary', $output);
     }
+
+    // ========================================
+    // 1.1.0
+    // ========================================
+
+    public function testAZeroIsContent(): void
+    {
+        $monitor = (new Monitor())->addHtmlString('0');
+        $this->assertTrue($monitor->hasContent());
+        $this->assertSame('0', (string)$monitor);
+
+        $monitor = (new Monitor())->pre('0');
+        $this->assertTrue($monitor->hasContent());
+        $this->assertStringContainsString('0<br />', (string)$monitor);
+    }
+
+    public function testAnEmptyPreArrayIsIgnored(): void
+    {
+        $monitor = (new Monitor())->pre([]);
+
+        $this->assertFalse($monitor->hasContent());
+    }
+
+    public function testClearEmptiesTheReport(): void
+    {
+        $monitor = new Monitor();
+        $monitor->h1('First report');
+
+        $this->assertSame($monitor, $monitor->clear());
+        $this->assertFalse($monitor->hasContent());
+        $this->assertSame('', (string)$monitor);
+
+        $monitor->h1('Second report');
+        $this->assertSame('<h1>Second report</h1>', (string)$monitor);
+    }
 }

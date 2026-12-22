@@ -10,7 +10,22 @@ composer require jdz/monitor
 
 ## Requirements
 
-- PHP >= 8.2
+- PHP >= 8.2, tested on 8.2 to 8.6
+- `jdz/mailer` ^2.0 to send the report by mail (suggested, not required)
+
+## The arguments are HTML
+
+Every argument (text, label, style, colours, list items) goes into the markup
+as given, unescaped: `p('<b>done</b>')` prints in bold. Text that comes from
+the run (an exception message, an imported row, a user's input) goes through
+`htmlspecialchars()` first, or a `<` in it breaks the report:
+
+```php
+$monitor->p(htmlspecialchars($e->getMessage()), 'Error');
+```
+
+2.0.0 escapes by default and keeps a way in for trusted HTML (see
+[UPGRADE.md](UPGRADE.md)).
 
 ## Usage
 
@@ -34,6 +49,8 @@ echo (string)$monitor;
 $monitor->h1('Title');      // <h1>
 $monitor->h2('Subtitle');   // <h2>
 // ... up to h6()
+
+$monitor->h('Section', 3);  // <h3>: a level outside 1–6 is brought back into that range
 ```
 
 ### Paragraphs
@@ -70,6 +87,9 @@ $monitor->pre("line 1\nline 2");
 $monitor->pre(['line 1', 'line 2']);
 ```
 
+The lines go in a grey box, each followed by `<br />`: spaces and indentation
+are not kept. An empty string or array adds nothing.
+
 ### Colored Boxes
 
 ```php
@@ -82,9 +102,15 @@ $monitor->box([
     (object)['content' => '150ms', 'label' => 'Duration'],
     (object)['pre' => "SELECT * FROM users"],
     (object)['list' => ['cache: HIT', 'db: 2 queries']],
+    ['an array line', 'is a list'],
     'Plain string line',
 ]);
 ```
+
+A heading's level defaults to 2. A number is text (`(object)['content' => 42,
+'label' => 'Total']`); a line with nothing to show (an object with none of
+`h`, `pre`, `list`, `content`, or null) is skipped, and so is a list item that
+is not text (an array, an object without `__toString()`).
 
 ### Raw HTML
 
@@ -98,6 +124,27 @@ $monitor->addHtmlString('<hr/>');
 if ($monitor->hasContent()) {
     $html = (string)$monitor;
 }
+```
+
+`'0'` is content: `addHtmlString('0')` and `pre('0')` add it (1.1.0).
+
+### Starting Over
+
+A worker that sends one report per run reuses its monitor:
+
+```php
+$monitor->clear();   // hasContent() is false again
+```
+
+### The Fragments Alone
+
+`$monitor->html` builds the same fragments without adding them to the report,
+for a page or a mail laid out elsewhere. Its `pre()` and `box()` take the
+background and text colours:
+
+```php
+$status = $monitor->html->p('OK', 'Status');   // '<p><strong>Status</strong>: OK</p>'
+$code = $monitor->html->pre("a\nb", '#FFF3E0', '#E65100');
 ```
 
 ### Sending by Email
@@ -136,6 +183,10 @@ $monitor
     ->list(['API: OK', 'DB: OK', 'Cache: OK'])
     ->box('No errors', '#E8F5E9', '#1B5E20');
 ```
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md); what 2.0.0 changes is in [UPGRADE.md](UPGRADE.md).
 
 ## Testing
 

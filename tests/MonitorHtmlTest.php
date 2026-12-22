@@ -183,4 +183,63 @@ class MonitorHtmlTest extends TestCase
 
         $this->assertStringContainsString('<ul><li>a</li><li>b</li></ul>', $result);
     }
+
+    // ========================================
+    // 1.1.0
+    // ========================================
+
+    public function testPreOfAnEmptyStringIsEmpty(): void
+    {
+        $this->assertSame('', $this->html->pre(''));
+    }
+
+    public function testAHeadingLevelOutsideOneToSixIsClamped(): void
+    {
+        $this->assertSame('<h6>T</h6>', $this->html->h('T', 9));
+        $this->assertSame('<h1>T</h1>', $this->html->h('T', 0));
+        $this->assertSame('<h1>T</h1>', $this->html->h('T', -3));
+    }
+
+    public function testABoxLineWithNothingToShowIsSkipped(): void
+    {
+        $result = $this->html->box([(object)['foo' => 'bar'], 'kept']);
+
+        $this->assertSame('<div style="background-color:#F9F9F9;color:#121212;padding:10px;margin-bottom:10px;"><p>kept</p></div>', $result);
+    }
+
+    public function testNumbersInABoxLineAreText(): void
+    {
+        $result = $this->html->box([
+            (object)['content' => 42, 'label' => 'Total'],
+            (object)['h' => 2024, 'level' => 3],
+            (object)['content' => 1.5],
+        ]);
+
+        $this->assertStringContainsString('<p><strong>Total</strong>: 42</p>', $result);
+        $this->assertStringContainsString('<h3>2024</h3>', $result);
+        $this->assertStringContainsString('<p>1.5</p>', $result);
+    }
+
+    public function testAnArrayLineInABoxIsAList(): void
+    {
+        $result = $this->html->box([['a', 'b']]);
+
+        $this->assertStringContainsString('<ul><li>a</li><li>b</li></ul>', $result);
+        $this->assertStringNotContainsString('Array', $result);
+    }
+
+    public function testAListSkipsTheItemsThatAreNotText(): void
+    {
+        $stringable = new class {
+            public function __toString(): string
+            {
+                return 'object';
+            }
+        };
+
+        $this->assertSame(
+            '<ul><li>a</li><li>3</li><li>object</li></ul>',
+            $this->html->list(['a', ['x'], null, 3, new \stdClass(), $stringable]),
+        );
+    }
 }
