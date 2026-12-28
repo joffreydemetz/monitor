@@ -21,7 +21,7 @@ class MonitorTest extends TestCase
         $monitor->h1('A');
         $monitor->h2('B');
 
-        $result = (string)$monitor;
+        $result = (string) $monitor;
 
         $this->assertEquals('<h1>A</h1> <h2>B</h2>', $result);
     }
@@ -41,7 +41,7 @@ class MonitorTest extends TestCase
         $this->assertSame($monitor, $monitor->h5('H5'));
         $this->assertSame($monitor, $monitor->h6('H6'));
 
-        $result = (string)$monitor;
+        $result = (string) $monitor;
         $this->assertStringContainsString('<h1>H1</h1>', $result);
         $this->assertStringContainsString('<h6>H6</h6>', $result);
     }
@@ -52,7 +52,7 @@ class MonitorTest extends TestCase
         $result = $monitor->h('Custom', 3);
 
         $this->assertSame($monitor, $result);
-        $this->assertStringContainsString('<h3>Custom</h3>', (string)$monitor);
+        $this->assertStringContainsString('<h3>Custom</h3>', (string) $monitor);
     }
 
     // ========================================
@@ -65,7 +65,7 @@ class MonitorTest extends TestCase
         $result = $monitor->p('Text', 'Label', 'color:blue');
 
         $this->assertSame($monitor, $result);
-        $output = (string)$monitor;
+        $output = (string) $monitor;
         $this->assertStringContainsString('<strong>Label</strong>: Text', $output);
         $this->assertStringContainsString('style="color:blue"', $output);
     }
@@ -75,7 +75,7 @@ class MonitorTest extends TestCase
         $monitor = new Monitor();
         $monitor->p();
 
-        $this->assertStringContainsString('<p><br/></p>', (string)$monitor);
+        $this->assertStringContainsString('<p><br/></p>', (string) $monitor);
     }
 
     // ========================================
@@ -88,7 +88,7 @@ class MonitorTest extends TestCase
         $result = $monitor->pre("line1\nline2");
 
         $this->assertSame($monitor, $result);
-        $this->assertStringContainsString('line1<br />', (string)$monitor);
+        $this->assertStringContainsString('line1<br />', (string) $monitor);
     }
 
     public function testPreEmptyIgnored(): void
@@ -109,8 +109,8 @@ class MonitorTest extends TestCase
         $result = $monitor->box('Content', '#000', '#FFF');
 
         $this->assertSame($monitor, $result);
-        $this->assertStringContainsString('Content', (string)$monitor);
-        $this->assertStringContainsString('background-color:#000', (string)$monitor);
+        $this->assertStringContainsString('Content', (string) $monitor);
+        $this->assertStringContainsString('background-color:#000', (string) $monitor);
     }
 
     // ========================================
@@ -123,8 +123,8 @@ class MonitorTest extends TestCase
         $result = $monitor->list(['item1', 'item2']);
 
         $this->assertSame($monitor, $result);
-        $this->assertStringContainsString('<li>item1</li>', (string)$monitor);
-        $this->assertStringContainsString('<li>item2</li>', (string)$monitor);
+        $this->assertStringContainsString('<li>item1</li>', (string) $monitor);
+        $this->assertStringContainsString('<li>item2</li>', (string) $monitor);
     }
 
     public function testListEmptyIgnored(): void
@@ -145,7 +145,7 @@ class MonitorTest extends TestCase
         $result = $monitor->addHtmlString('<div>Custom</div>');
 
         $this->assertSame($monitor, $result);
-        $this->assertStringContainsString('<div>Custom</div>', (string)$monitor);
+        $this->assertStringContainsString('<div>Custom</div>', (string) $monitor);
     }
 
     public function testAddHtmlStringEmptyIgnored(): void
@@ -173,7 +173,7 @@ class MonitorTest extends TestCase
         $this->assertSame($monitor, $result);
         $this->assertTrue($monitor->hasContent());
 
-        $output = (string)$monitor;
+        $output = (string) $monitor;
         $this->assertStringContainsString('<h1>Report</h1>', $output);
         $this->assertStringContainsString('<strong>Info</strong>', $output);
         $this->assertStringContainsString('<li>Step 1</li>', $output);
@@ -188,11 +188,11 @@ class MonitorTest extends TestCase
     {
         $monitor = (new Monitor())->addHtmlString('0');
         $this->assertTrue($monitor->hasContent());
-        $this->assertSame('0', (string)$monitor);
+        $this->assertSame('0', (string) $monitor);
 
         $monitor = (new Monitor())->pre('0');
         $this->assertTrue($monitor->hasContent());
-        $this->assertStringContainsString('0<br />', (string)$monitor);
+        $this->assertStringContainsString('0<br />', (string) $monitor);
     }
 
     public function testAnEmptyPreArrayIsIgnored(): void
@@ -209,9 +209,9 @@ class MonitorTest extends TestCase
 
         $this->assertSame($monitor, $monitor->clear());
         $this->assertFalse($monitor->hasContent());
-        $this->assertSame('', (string)$monitor);
+        $this->assertSame('', (string) $monitor);
 
         $monitor->h1('Second report');
-        $this->assertSame('<h1>Second report</h1>', (string)$monitor);
+        $this->assertSame('<h1>Second report</h1>', (string) $monitor);
     }
 }

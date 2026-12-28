@@ -146,7 +146,7 @@ class MonitorHtmlTest extends TestCase
 
     public function testBoxWithObjectContent(): void
     {
-        $line = (object)['content' => 'Value', 'label' => 'Key'];
+        $line = (object) ['content' => 'Value', 'label' => 'Key'];
         $result = $this->html->box([$line]);
 
         $this->assertStringContainsString('<strong>Key</strong>: Value', $result);
@@ -154,7 +154,7 @@ class MonitorHtmlTest extends TestCase
 
     public function testBoxWithObjectHeading(): void
     {
-        $line = (object)['h' => 'Title', 'level' => 2];
+        $line = (object) ['h' => 'Title', 'level' => 2];
         $result = $this->html->box([$line]);
 
         $this->assertStringContainsString('<h2>Title</h2>', $result);
@@ -162,7 +162,7 @@ class MonitorHtmlTest extends TestCase
 
     public function testBoxWithObjectHeadingDefaultLevel(): void
     {
-        $line = (object)['h' => 'Title'];
+        $line = (object) ['h' => 'Title'];
         $result = $this->html->box([$line]);
 
         $this->assertStringContainsString('<h2>Title</h2>', $result);
@@ -170,7 +170,7 @@ class MonitorHtmlTest extends TestCase
 
     public function testBoxWithObjectPre(): void
     {
-        $line = (object)['pre' => "code\nhere"];
+        $line = (object) ['pre' => "code\nhere"];
         $result = $this->html->box([$line]);
 
         $this->assertStringContainsString('code<br />', $result);
@@ -178,7 +178,7 @@ class MonitorHtmlTest extends TestCase
 
     public function testBoxWithObjectList(): void
     {
-        $line = (object)['list' => ['a', 'b']];
+        $line = (object) ['list' => ['a', 'b']];
         $result = $this->html->box([$line]);
 
         $this->assertStringContainsString('<ul><li>a</li><li>b</li></ul>', $result);
@@ -202,7 +202,7 @@ class MonitorHtmlTest extends TestCase
 
     public function testABoxLineWithNothingToShowIsSkipped(): void
     {
-        $result = $this->html->box([(object)['foo' => 'bar'], 'kept']);
+        $result = $this->html->box([(object) ['foo' => 'bar'], 'kept']);
 
         $this->assertSame('<div style="background-color:#F9F9F9;color:#121212;padding:10px;margin-bottom:10px;"><p>kept</p></div>', $result);
     }
@@ -210,9 +210,9 @@ class MonitorHtmlTest extends TestCase
     public function testNumbersInABoxLineAreText(): void
     {
         $result = $this->html->box([
-            (object)['content' => 42, 'label' => 'Total'],
-            (object)['h' => 2024, 'level' => 3],
-            (object)['content' => 1.5],
+            (object) ['content' => 42, 'label' => 'Total'],
+            (object) ['h' => 2024, 'level' => 3],
+            (object) ['content' => 1.5],
         ]);
 
         $this->assertStringContainsString('<p><strong>Total</strong>: 42</p>', $result);

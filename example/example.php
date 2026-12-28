@@ -30,9 +30,9 @@ $monitor->pre("SELECT * FROM users\nWHERE active = 1");
 
 // Add a colored box with mixed content
 $monitor->box([
-    (object)['h' => 'Details', 'level' => 3],
-    (object)['content' => '150ms', 'label' => 'Duration'],
-    (object)['list' => ['cache: HIT', 'db: 2 queries']],
+    (object) ['h' => 'Details', 'level' => 3],
+    (object) ['content' => '150ms', 'label' => 'Duration'],
+    (object) ['list' => ['cache: HIT', 'db: 2 queries']],
 ], '#E8F5E9', '#1B5E20');
 
 // Add raw HTML
@@ -41,7 +41,7 @@ $monitor->addHtmlString('<hr/>');
 // Check if there is content
 if ($monitor->hasContent()) {
     // Get the full HTML output
-    $html = (string)$monitor;
+    $html = (string) $monitor;
 
     // Display in browser
     echo $html;
