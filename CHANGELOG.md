@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.0 — 2026-12-28
+
+PHP 8.5 and later. [UPGRADE.md](UPGRADE.md) says what to change.
+
+- **Security, breaking** — every string is escaped: text, label, style, colours, list items, box lines. An exception message or an imported row can no longer break the report or put markup in it.
+- **Added** — `RawHtml`: trusted markup, accepted wherever a text is.
+- **Added** — a line of a `box()` may be a `RawHtml` or an object with `__toString()`.
+- **Breaking** — `strict_types` in every file; the fluent methods return `static`; `Monitor::$html` is read-only; `MonitorHtml` is final.
+- An item of a `pre()` array that is not text is an empty line (it was `Array` with a warning, or an `Error`).
+- PHPUnit 13.
+
 ## 1.1.0 — 2026-12-22
 
 PHP 8.2 to 8.6 compatibility; still `php >=8.2`. Read [UPGRADE.md](UPGRADE.md) for what 2.0.0 changes.

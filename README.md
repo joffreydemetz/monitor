@@ -10,22 +10,28 @@ composer require jdz/monitor
 
 ## Requirements
 
-- PHP >= 8.2, tested on 8.2 to 8.6
-- `jdz/mailer` ^2.0 to send the report by mail (suggested, not required)
+- PHP >= 8.5, tested on 8.5 and 8.6 (PHP 8.2 to 8.4: `^1.1`)
+- `jdz/mailer` to send the report by mail (suggested, not required)
 
-## The arguments are HTML
+## Text and markup
 
-Every argument (text, label, style, colours, list items) goes into the markup
-as given, unescaped: `p('<b>done</b>')` prints in bold. Text that comes from
-the run (an exception message, an imported row, a user's input) goes through
-`htmlspecialchars()` first, or a `<` in it breaks the report:
+Every string is text: it is escaped, so an exception message or an imported
+row that holds a `<` shows as it is and cannot break the report. This goes for
+the text, the label, the style, the colours and the list items.
+
+Markup you trust goes in as a `RawHtml`, wherever a text is accepted (a label,
+a list item, a line of a box):
 
 ```php
-$monitor->p(htmlspecialchars($e->getMessage()), 'Error');
+use JDZ\Monitor\RawHtml;
+
+$monitor->p('a < b');                              // <p>a &lt; b</p>
+$monitor->p(new RawHtml('<b>done</b>'), 'Import'); // <p><strong>Import</strong>: <b>done</b></p>
+$monitor->list(['a & b', new RawHtml('<i>c</i>')]);
 ```
 
-2.0.0 escapes by default and keeps a way in for trusted HTML (see
-[UPGRADE.md](UPGRADE.md)).
+Text placed inside a `RawHtml` is yours to escape:
+`new RawHtml('<b>' . htmlspecialchars($name) . '</b>')`.
 
 ## Usage
 
@@ -103,12 +109,13 @@ $monitor->box([
     (object)['pre' => "SELECT * FROM users"],
     (object)['list' => ['cache: HIT', 'db: 2 queries']],
     ['an array line', 'is a list'],
+    new RawHtml('<hr/>'),
     'Plain string line',
 ]);
 ```
 
-A heading's level defaults to 2. A number is text (`(object)['content' => 42,
-'label' => 'Total']`); a line with nothing to show (an object with none of
+A heading's level defaults to 2. A number or an object with `__toString()` is
+text (`(object)['content' => 42, 'label' => 'Total']`); a line with nothing to show (an object with none of
 `h`, `pre`, `list`, `content`, or null) is skipped, and so is a list item that
 is not text (an array, an object without `__toString()`).
 
@@ -126,7 +133,8 @@ if ($monitor->hasContent()) {
 }
 ```
 
-`'0'` is content: `addHtmlString('0')` and `pre('0')` add it (1.1.0).
+`'0'` is content; an empty string or array adds nothing to `addHtmlString()`,
+`pre()` and `list()`.
 
 ### Starting Over
 
@@ -149,7 +157,7 @@ $code = $monitor->html->pre("a\nb", '#FFF3E0', '#E65100');
 
 ### Sending by Email
 
-Pair with `jdz/mailer` (^2.0) to email the report — a sender and a domain are required:
+Pair with `jdz/mailer` to email the report — a sender and a domain are required:
 
 ```php
 use JDZ\Monitor\Monitor;
@@ -161,7 +169,7 @@ $monitor->p('Everything OK');
 
 $mail = new Mailer();
 $mail->domain = 'example.com';
-$mail->dsn = $_ENV['MAILER_DSN'];   // jdz/mailer 2.x: any symfony/mailer DSN (or setSMTP([...]))
+$mail->dsn = $_ENV['MAILER_DSN'];   // any symfony/mailer DSN (or setSMTP([...]))
 $mail->setFrom('cron@example.com', 'Cron');
 $mail->setContent([
     'isHtml' => true,
@@ -186,7 +194,7 @@ $monitor
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md); what 2.0.0 changes is in [UPGRADE.md](UPGRADE.md).
+See [CHANGELOG.md](CHANGELOG.md); how to move from 1.x is in [UPGRADE.md](UPGRADE.md).
 
 ## Testing
 

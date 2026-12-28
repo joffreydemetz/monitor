@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Monitor\Tests;
 
+use JDZ\Monitor\RawHtml;
 use PHPUnit\Framework\TestCase;
 use JDZ\Monitor\Monitor;
 use JDZ\Monitor\MonitorHtml;
@@ -213,5 +216,46 @@ class MonitorTest extends TestCase
 
         $monitor->h1('Second report');
         $this->assertSame('<h1>Second report</h1>', (string) $monitor);
+    }
+
+    // ========================================
+    // 2.0.0
+    // ========================================
+
+    public function testAStringIsTextAndARawHtmlIsMarkup(): void
+    {
+        $monitor = new Monitor();
+        $monitor
+            ->h('a < b', 3)
+            ->h(new RawHtml('<em>x</em>'), 3)
+            ->p("d'été & <b>", '<i>')
+            ->pre('<x>')
+            ->list(['<li>'])
+            ->box('<script>')
+            ->addHtmlString('<hr/>');
+
+        $box = '<div style="background-color:#F9F9F9;color:#121212;padding:10px;margin-bottom:10px;">';
+        $this->assertSame(
+            '<h3>a &lt; b</h3> <h3><em>x</em></h3>'
+            . ' <p><strong>&lt;i&gt;</strong>: d&#039;été &amp; &lt;b&gt;</p>'
+            . ' ' . $box . '&lt;x&gt;<br /></div>'
+            . ' <ul><li>&lt;li&gt;</li></ul>'
+            . ' ' . $box . '&lt;script&gt;</div>'
+            . ' <hr/>',
+            (string) $monitor,
+        );
+    }
+
+    public function testAnEmptyRawPreIsIgnored(): void
+    {
+        $this->assertFalse((new Monitor())->pre(new RawHtml(''))->hasContent());
+    }
+
+    public function testTheFragmentBuilderCannotBeReplaced(): void
+    {
+        $monitor = new Monitor();
+
+        $this->expectException(\Error::class);
+        $monitor->html = new MonitorHtml(); // @phpstan-ignore property.readOnlyAssignOutOfClass
     }
 }

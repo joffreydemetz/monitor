@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * JDZ Monitor - Example usage
  */
 require __DIR__ . '/../vendor/autoload.php';
 
 use JDZ\Monitor\Monitor;
+use JDZ\Monitor\RawHtml;
 
 $monitor = new Monitor();
 
@@ -17,6 +20,10 @@ $monitor->h2('Summary');
 $monitor->p('Process completed successfully.');
 $monitor->p('42 items processed', 'Total');
 $monitor->p('0 errors found', 'Errors', 'color:green;');
+
+// A string is text, a RawHtml is markup
+$monitor->p('Expected <= 100 rows & got 142', 'Warning');
+$monitor->p(new RawHtml('See the <a href="https://example.com/logs">logs</a>'));
 
 // Add a list
 $monitor->list([

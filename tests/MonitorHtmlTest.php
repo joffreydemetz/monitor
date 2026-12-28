@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Monitor\Tests;
 
+use JDZ\Monitor\RawHtml;
 use PHPUnit\Framework\TestCase;
 use JDZ\Monitor\MonitorHtml;
 
@@ -241,5 +244,117 @@ class MonitorHtmlTest extends TestCase
             '<ul><li>a</li><li>3</li><li>object</li></ul>',
             $this->html->list(['a', ['x'], null, 3, new \stdClass(), $stringable]),
         );
+    }
+
+    // ========================================
+    // 2.0.0
+    // ========================================
+
+    public function testEveryHeadingTakesTextOrMarkup(): void
+    {
+        foreach (['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as $tag) {
+            $this->assertSame("<$tag>&lt;b&gt;</$tag>", $this->html->{$tag}('<b>'));
+            $this->assertSame("<$tag><b>x</b></$tag>", $this->html->{$tag}(new RawHtml('<b>x</b>')));
+        }
+    }
+
+    public function testAParagraphEscapesItsTextLabelAndStyle(): void
+    {
+        $this->assertSame(
+            '<p style="color:red&quot; onclick=&quot;x"><strong>&lt;i&gt;</strong>: a &amp;amp; b</p>',
+            $this->html->p('a &amp; b', '<i>', 'color:red" onclick="x'),
+        );
+        $this->assertSame('<p>&lt;br/&gt;</p>', $this->html->p('<br/>'));
+        $this->assertSame('<p></p>', $this->html->p(''));
+        $this->assertSame('<p><strong>0</strong>: 0</p>', $this->html->p('0', '0'));
+    }
+
+    public function testAParagraphKeepsRawMarkup(): void
+    {
+        $this->assertSame(
+            '<p><strong><i>L</i></strong>: <a href="/x">x</a></p>',
+            $this->html->p(new RawHtml('<a href="/x">x</a>'), new RawHtml('<i>L</i>')),
+        );
+    }
+
+    public function testInvalidUtf8DoesNotEmptyTheText(): void
+    {
+        $this->assertSame("<p>caf\u{FFFD}</p>", $this->html->p("caf\xe9"));
+    }
+
+    public function testPreEscapesEachLine(): void
+    {
+        $this->assertStringContainsString('>a &lt; b<br />c<br /></div>', $this->html->pre("a < b\nc"));
+        $this->assertStringContainsString('>&lt;a&gt;<br /><b>b</b><br />3<br /><br /></div>', $this->html->pre(['<a>', new RawHtml('<b>b</b>'), 3, []]));
+        $this->assertStringContainsString('><b>a</b><br />c<br /></div>', $this->html->pre(new RawHtml("<b>a</b>\nc")));
+        $this->assertStringContainsString('><br /></div>', $this->html->pre(['']));
+        $this->assertStringContainsString('background-color:&quot;&gt;;color:&lt;', $this->html->pre('a', '">', '<'));
+    }
+
+    public function testAListEscapesItsItems(): void
+    {
+        $this->assertSame(
+            '<ul><li>&lt;a&gt;</li><li><b>b</b></li></ul>',
+            $this->html->list(['<a>', new RawHtml('<b>b</b>')]),
+        );
+    }
+
+    public function testABoxEscapesTheTextOfItsLines(): void
+    {
+        $stringable = new class {
+            public function __toString(): string
+            {
+                return '<obj>';
+            }
+        };
+
+        $this->assertSame(
+            '<div style="background-color:&quot;&gt;;color:&lt;;padding:10px;margin-bottom:10px;">'
+            . '<h3>&lt;h&gt;</h3><h2><u>h</u></h2>'
+            . '<p><strong>&lt;l&gt;</strong>: &lt;c&gt;</p><p><u>c</u></p>'
+            . '<ul><li>&lt;li&gt;</li></ul><ul><li>one</li></ul>'
+            . '<ul><li>&lt;a&gt;</li></ul>'
+            . '<hr/><p>&lt;s&gt;</p><p>7</p><p>&lt;obj&gt;</p>'
+            . '</div>',
+            $this->html->box([
+                (object) ['h' => '<h>', 'level' => '3'],
+                (object) ['h' => new RawHtml('<u>h</u>')],
+                (object) ['content' => '<c>', 'label' => '<l>'],
+                (object) ['content' => new RawHtml('<u>c</u>')],
+                (object) ['list' => ['<li>']],
+                (object) ['list' => 'one'],
+                ['<a>'],
+                new RawHtml('<hr/>'),
+                '<s>',
+                7,
+                $stringable,
+                null,
+                new \stdClass(),
+            ], '">', '<'),
+        );
+        $this->assertStringContainsString('>&lt;b&gt;</div>', $this->html->box('<b>'));
+        $this->assertStringContainsString('><b>x</b></div>', $this->html->box(new RawHtml('<b>x</b>')));
+    }
+
+    public function testAPreLineInABox(): void
+    {
+        $result = $this->html->box([
+            (object) ['pre' => ['<a>', 'b']],
+            (object) ['pre' => 5],
+            (object) ['pre' => new RawHtml('<i>c</i>')],
+            (object) ['pre' => ''],
+        ]);
+
+        $this->assertStringContainsString('&lt;a&gt;<br />b<br />', $result);
+        $this->assertStringContainsString('>5<br />', $result);
+        $this->assertStringContainsString('><i>c</i><br />', $result);
+        $this->assertSame(4, substr_count($result, '<div'));
+    }
+
+    public function testABoxHeadingWithoutAUsableLevelIsAnH2(): void
+    {
+        foreach ([null, 0, 'x', []] as $level) {
+            $this->assertStringContainsString('<h2>T</h2>', $this->html->box([(object) ['h' => 'T', 'level' => $level]]));
+        }
     }
 }
